@@ -10,7 +10,7 @@
   :root{--night:#14112B;--deep:#0B0918;--gold:#F5C400;--gold2:#FFE27A;--paper:#FBF6E9;--ink:#2A2140;--cover:#2B2F8F}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{min-height:100%}
-  body{font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 50% 10%,#2C2660 0,#1A1640 45%,var(--deep) 100%) fixed;background-color:var(--deep);color:var(--paper);display:flex;flex-direction:column;align-items:center;padding:30px 16px 28px;overflow-x:hidden;text-align:center;-webkit-user-select:none;user-select:none}
+  body{font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 50% 10%,#2C2660 0,#1A1640 45%,var(--deep) 100%) fixed;background-color:var(--deep);color:var(--paper);display:flex;flex-direction:column;align-items:center;padding:64px 16px 28px;overflow-x:hidden;text-align:center;-webkit-user-select:none;user-select:none}
   #stars{position:fixed;inset:0;pointer-events:none;z-index:0}
   main{position:relative;z-index:1;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
   h1{font-size:30px;letter-spacing:4px;color:var(--gold)}
@@ -39,54 +39,86 @@
   .page{display:none;width:100%;margin-top:20px;background:var(--paper);color:var(--ink);border-radius:16px;padding:26px 20px 22px;box-shadow:0 14px 34px rgba(0,0,0,.45);position:relative;animation:open .7s cubic-bezier(.2,1.3,.4,1)}
   @keyframes open{from{transform:perspective(600px) rotateY(-70deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
   .page .no{font-size:12px;letter-spacing:3px;color:#8B7A3A;font-weight:700;position:relative}
-  .page .zh{font-size:26px;font-weight:700;margin-top:14px;line-height:1.45;position:relative}
-  .page .en{font-size:17px;margin-top:10px;line-height:1.5;color:#544A6B;font-style:italic;position:relative}
-  .speak{display:flex;gap:10px;margin-top:20px;position:relative}
-  .speak button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:12px 8px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-  .speak button.on{background:var(--ink);color:var(--paper)}
-  .speak svg{width:18px;height:18px;flex:none}
   .novoice{font-size:12px;color:#8a6d6d;margin-top:10px;display:none;position:relative}
   .btns{display:none;gap:10px;margin-top:16px;width:100%}
   .btns button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:13px 10px;border-radius:12px;border:0;cursor:pointer}
   .again{background:var(--gold);color:#2A2000}
   .share{background:rgba(255,255,255,.1);color:var(--paper);border:1px solid rgba(255,255,255,.3)!important}
-  .auto{margin-top:14px;font-size:13px;opacity:.8;display:flex;align-items:center;gap:8px;justify-content:center;text-align:left;max-width:320px}
-  .auto input{width:18px;height:18px;accent-color:var(--gold)}
+  .top{position:fixed;top:12px;right:12px;z-index:5;display:flex;gap:8px}
+  .top button{font:inherit;font-size:14px;font-weight:700;height:38px;min-width:38px;padding:0 12px;border-radius:19px;border:1px solid rgba(255,255,255,.3);background:rgba(20,17,43,.7);color:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .top button svg{width:18px;height:18px}
+  .lang span{opacity:.45}.lang span.on{opacity:1;color:var(--gold)}
+  .replay{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font:inherit;font-size:15px;font-weight:700;padding:11px 20px;border-radius:24px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;position:relative}
+  .replay.on{background:var(--ink);color:var(--paper)}
+  .replay svg{width:18px;height:18px}
+  .page .main{font-size:27px;font-weight:700;margin-top:14px;line-height:1.45;position:relative}
+  .page .sub{font-size:14px;margin-top:8px;line-height:1.5;color:#7A7090;position:relative}
+  body.en h1{letter-spacing:1px}
+  body.en .page .main{font-size:24px;font-family:Georgia,"Times New Roman",serif}
   footer{margin-top:24px;font-size:12px;opacity:.55;line-height:1.6}
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
 <main>
-  <h1>答案之书<small>Book of Answers</small></h1>
-  <div class="step" id="step">闭上眼，心里默念一个问题<br><b>按住书本 3 秒</b>，答案就会出现<br>Think of your question, then <b>hold the book</b></div>
+  <div class="top">
+    <button class="lang" id="lang" aria-label="Language 语言"><span data-l="zh">中</span>/<span data-l="en">EN</span></button>
+    <button id="mute" aria-label="Sound 声音"></button>
+  </div>
+  <h1 id="h1"></h1>
+  <div class="step" id="step"></div>
 
-  <div class="stage idle" id="stage" role="button" aria-label="按住书本 Hold the book">
+  <div class="stage idle" id="stage" role="button">
     <svg class="ring" viewBox="0 0 250 250"><circle id="arc" cx="125" cy="125" r="120"/></svg>
     <div class="book"><div class="frame"></div><div class="eye">✦</div><div class="t1">答案之书</div><div class="t2">BOOK OF ANSWERS</div></div>
   </div>
 
   <div class="page" id="page">
     <div class="no" id="no"></div>
-    <div class="zh" id="zh"></div>
-    <div class="en" id="en"></div>
-    <div class="speak">
-      <button id="sayZh" aria-label="用中文念出来"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>听中文</button>
-      <button id="sayEn" aria-label="Read it aloud in English"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>English</button>
-    </div>
-    <div class="novoice" id="novoice">这台手机没有语音功能 · Speech isn't available on this phone</div>
+    <div class="main" id="main"></div>
+    <div class="sub" id="sub"></div>
+    <button class="replay" id="replay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="replayTxt"></span></button>
+    <div class="novoice" id="novoice"></div>
   </div>
-  <label class="auto" id="autoWrap" style="display:none"><input type="checkbox" id="auto"> 打开时自动念出答案 · Read answers aloud automatically</label>
   <div class="btns" id="btns">
-    <button class="again" id="again">再问一个 Ask again</button>
-    <button class="share" id="share">分享 Share</button>
+    <button class="again" id="again"></button>
+    <button class="share" id="share"></button>
   </div>
-  <footer>答案只是提醒，决定权在你。The answer is a nudge; the choice is yours.<br>© 2026 PrintNest · 3D printed in Malaysia</footer>
+  <footer><span id="nudge"></span><br>© 2026 PrintNest · 3D printed in Malaysia</footer>
 </main>
 <script src="answers.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const SPK_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>', MUTE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>';
+
+// ---- language: saved choice, else the phone's language
+let lang = store.get('boa-lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+let muted = store.get('boa-muted') === '1';
+const TXT = {
+  zh: { h1: '答案之书<small>Book of Answers</small>', start: '闭上眼，心里默念一个问题<br><b>按住书本 3 秒</b>，答案就会出现',
+        hold: '专心想着你的问题……', short: '再按久一点，<b>按住 3 秒</b>', opened: '书页为你翻到了这里', again2: '想一个新的问题<br><b>按住书本 3 秒</b>',
+        page: n => '✦ 第 ' + n + ' 页 ✦', replay: '再听一次', again: '再问一个', share: '分享', copied: '已复制',
+        novoice: '这台手机没有中文语音，可以在手机设置里下载。', nudge: '答案只是提醒，决定权在你。', book: '按住书本', shareTxt: a => '答案之书告诉我：' + a },
+  en: { h1: 'Book of Answers<small>答案之书</small>', start: 'Close your eyes and think of a question<br><b>Hold the book for 3 seconds</b>',
+        hold: 'Keep thinking of your question…', short: 'A little longer, <b>hold for 3 seconds</b>', opened: 'The book opened to this page', again2: 'Think of a new question<br><b>Hold the book for 3 seconds</b>',
+        page: n => '✦ PAGE ' + n + ' ✦', replay: 'Hear it again', again: 'Ask again', share: 'Share', copied: 'Copied',
+        novoice: 'This phone has no English voice installed.', nudge: 'The answer is a nudge; the choice is yours.', book: 'Hold the book', shareTxt: a => 'The Book of Answers says: ' + a }
+};
+let stepKey = 'start';
+function setStep(k){ stepKey = k; $('step').innerHTML = TXT[lang][k]; }
+function applyLang() {
+  const t = TXT[lang];
+  document.documentElement.lang = lang; document.body.classList.toggle('en', lang === 'en');
+  document.querySelectorAll('.lang span').forEach(s => s.classList.toggle('on', s.dataset.l === lang));
+  $('h1').innerHTML = t.h1; $('step').innerHTML = t[stepKey]; $('replayTxt').textContent = t.replay;
+  $('again').textContent = t.again; $('share').textContent = t.share; $('novoice').textContent = t.novoice;
+  $('nudge').textContent = t.nudge; $('stage').setAttribute('aria-label', t.book);
+  if (idx >= 0) fill();
+}
+function applyMute() { $('mute').innerHTML = muted ? MUTE_ICON : SPK_ICON; $('mute').setAttribute('aria-pressed', muted ? 'true' : 'false'); }
+$('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('boa-lang', lang); applyLang(); if (idx >= 0 && !muted) say(); };
+$('mute').onclick = () => { muted = !muted; store.set('boa-muted', muted ? '1' : '0'); applyMute(); if (muted) { if (synth) synth.cancel(); } else if (idx >= 0) say(); };
 
 // ---- pick an answer, avoiding the last 15 this phone saw
 let recent = []; try { recent = JSON.parse(store.get('boa-recent') || '[]'); } catch(e) {}
@@ -99,34 +131,32 @@ function pick() {
 
 // ---- speech (Web Speech API, free, uses the phone's own voices)
 const synth = window.speechSynthesis;
-let voices = [];
+let voices = [], unlocked = false;
 function loadVoices(){ voices = synth ? synth.getVoices() : []; }
 if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
-function voiceFor(lang) {
+function voiceFor(l) {
   const L = v => (v.lang || '').toLowerCase().replace('_', '-');
-  const pref = lang === 'zh' ? ['zh-cn', 'cmn', 'zh-sg', 'zh-tw', 'zh-hk', 'zh'] : ['en-gb', 'en-us', 'en-au', 'en'];
+  const pref = l === 'zh' ? ['zh-cn', 'cmn', 'zh-sg', 'zh-tw', 'zh-hk', 'zh'] : ['en-gb', 'en-us', 'en-au', 'en'];
   for (const p of pref) { const v = voices.find(v => L(v).startsWith(p)); if (v) return v; }
   return null;
 }
-function say(lang) {
+function unlock() {   // iPhone only allows speech that starts inside a touch, so prime it on the first touch
+  if (unlocked || !synth) return; unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) {}
+}
+function say() {
   if (!synth || idx < 0) { $('novoice').style.display = 'block'; return; }
-  const btn = lang === 'zh' ? $('sayZh') : $('sayEn');
   synth.cancel();
   const u = new SpeechSynthesisUtterance(ANSWERS[idx][lang === 'zh' ? 0 : 1]);
   const v = voiceFor(lang);
-  if (v) u.voice = v;
+  if (v) u.voice = v; else if (voices.length) $('novoice').style.display = 'block';
   u.lang = v ? v.lang : (lang === 'zh' ? 'zh-CN' : 'en-GB');
   u.rate = lang === 'zh' ? 0.85 : 0.9; u.pitch = 0.95;
-  document.querySelectorAll('.speak button').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  u.onend = u.onerror = () => btn.classList.remove('on');
+  $('replay').classList.add('on');
+  u.onend = u.onerror = () => $('replay').classList.remove('on');
   synth.speak(u);
 }
-$('sayZh').onclick = () => say('zh');
-$('sayEn').onclick = () => say('en');
-const auto = $('auto');
-auto.checked = store.get('boa-auto') === '1';
-auto.onchange = () => store.set('boa-auto', auto.checked ? '1' : '0');
+$('replay').onclick = () => { unlock(); say(); };
 
 // ---- hold the book for 3 s
 const HOLD = 3000, stage = $('stage'), arc = $('arc');
@@ -139,9 +169,9 @@ function frame() {
   raf = requestAnimationFrame(frame);
 }
 function start(e) {
-  if (done) return; e.preventDefault();
+  if (done) return; e.preventDefault(); unlock();
   stage.classList.remove('idle'); stage.classList.add('holding');
-  $('step').innerHTML = '专心想着你的问题……<br>Keep thinking of your question…';
+  setStep('hold');
   beat = 0; t0 = performance.now(); raf = requestAnimationFrame(frame);
 }
 function stop() {
@@ -150,43 +180,47 @@ function stop() {
   stage.classList.remove('holding'); stage.classList.add('idle');
   arc.style.strokeDashoffset = 754;
   stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
-  $('step').innerHTML = '再按久一点，<b>按住 3 秒</b><br>Hold a little longer, <b>3 seconds</b>';
+  setStep('short');
 }
 stage.addEventListener('pointerdown', start);
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => stage.addEventListener(ev, stop));
 stage.addEventListener('contextmenu', e => e.preventDefault());
 
+function fill() {
+  $('no').textContent = TXT[lang].page(idx + 1);
+  $('main').textContent = ANSWERS[idx][lang === 'zh' ? 0 : 1];
+  $('sub').textContent = ANSWERS[idx][lang === 'zh' ? 1 : 0];
+}
 function show() {
-  $('no').textContent = '✦ 第 ' + (idx + 1) + ' 页 · PAGE ' + (idx + 1) + ' ✦';
-  $('zh').textContent = ANSWERS[idx][0];
-  $('en').textContent = ANSWERS[idx][1];
+  fill();
   const p = $('page'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
-  document.querySelectorAll('.speak button').forEach(b => b.classList.remove('on'));
-  if (auto.checked) setTimeout(() => say('zh'), 500);
+  $('replay').classList.remove('on');
+  if (!muted) setTimeout(say, 450);
 }
 function reveal() {
   done = true; t0 = 0;
   if (navigator.vibrate) navigator.vibrate([40, 60, 80]);
   pick();
   stage.style.display = 'none';
-  $('step').innerHTML = '书页为你翻到了这里<br>The book opened to this page';
-  $('page').style.display = 'block'; $('btns').style.display = 'flex'; $('autoWrap').style.display = 'flex';
+  setStep('opened');
+  $('page').style.display = 'block'; $('btns').style.display = 'flex';
   show();
 }
 $('again').onclick = () => {
   if (synth) synth.cancel();
   done = false; arc.style.strokeDashoffset = 754;
-  $('page').style.display = 'none'; $('btns').style.display = 'none'; $('autoWrap').style.display = 'none';
+  $('page').style.display = 'none'; $('btns').style.display = 'none';
   stage.style.display = 'block'; stage.classList.add('idle');
-  $('step').innerHTML = '想一个新的问题<br><b>按住书本 3 秒</b><br>New question? <b>Hold the book</b>';
+  setStep('again2');
 };
 $('share').onclick = async () => {
-  const text = '答案之书告诉我：' + ANSWERS[idx][0] + ' / The Book of Answers says: ' + ANSWERS[idx][1];
+  const text = TXT[lang].shareTxt(ANSWERS[idx][lang === 'zh' ? 0 : 1]), url = location.href.split('?')[0];
   try {
-    if (navigator.share) await navigator.share({ title: '答案之书 Book of Answers', text, url: location.href.split('?')[0] });
-    else { await navigator.clipboard.writeText(text + ' ' + location.href.split('?')[0]); $('share').textContent = '已复制 Copied'; }
+    if (navigator.share) await navigator.share({ title: lang === 'zh' ? '答案之书' : 'Book of Answers', text, url });
+    else { await navigator.clipboard.writeText(text + ' ' + url); $('share').textContent = TXT[lang].copied; }
   } catch (e) {}
 };
+applyLang(); applyMute();
 
 // ---- twinkling stars
 const cv = $('stars'), cx = cv.getContext('2d'); let W, H; const st = [];

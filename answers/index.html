@@ -118,7 +118,7 @@ function applyLang() {
 }
 function applyMute() { $('mute').innerHTML = muted ? MUTE_ICON : SPK_ICON; $('mute').setAttribute('aria-pressed', muted ? 'true' : 'false'); }
 $('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('boa-lang', lang); applyLang(); if (idx >= 0 && !muted) say(); };
-$('mute').onclick = () => { muted = !muted; store.set('boa-muted', muted ? '1' : '0'); applyMute(); if (muted) { if (synth) synth.cancel(); } else if (idx >= 0) say(); };
+$('mute').onclick = () => { muted = !muted; store.set('boa-muted', muted ? '1' : '0'); applyMute(); if (muted) stopAll(); else if (idx >= 0) say(); };
 
 // ---- pick an answer, avoiding the last 15 this phone saw
 let recent = []; try { recent = JSON.parse(store.get('boa-recent') || '[]'); } catch(e) {}
@@ -140,21 +140,38 @@ function voiceFor(l) {
   for (const p of pref) { const v = voices.find(v => L(v).startsWith(p)); if (v) return v; }
   return null;
 }
-function unlock() {   // iPhone only allows speech that starts inside a touch, so prime it on the first touch
-  if (unlocked || !synth) return; unlocked = true;
-  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) {}
+// Recorded voices (Azure: 晓晓 Xiaoxiao for 中文, Aria Dragon HD for English) live in audio/zh/001.mp3 … audio/en/100.mp3.
+// If a file is missing (or the phone can't play it), fall back to the phone's own voice.
+const player = new Audio(); player.preload = 'auto';
+const SILENT = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function unlock() {   // iPhone only allows sound that starts inside a touch, so prime both players on the first touch
+  if (unlocked) return; unlocked = true;
+  try { player.src = SILENT; const p = player.play(); if (p) p.catch(() => {}); } catch (e) {}
+  try { if (synth) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } catch (e) {}
 }
-function say() {
-  if (!synth || idx < 0) { $('novoice').style.display = 'block'; return; }
-  synth.cancel();
+function stopAll() { try { player.pause(); } catch (e) {} if (synth) synth.cancel(); $('replay').classList.remove('on'); }
+function sayTTS() {
+  if (!synth || idx < 0) { $('novoice').style.display = 'block'; $('replay').classList.remove('on'); return; }
   const u = new SpeechSynthesisUtterance(ANSWERS[idx][lang === 'zh' ? 0 : 1]);
   const v = voiceFor(lang);
   if (v) u.voice = v; else if (voices.length) $('novoice').style.display = 'block';
   u.lang = v ? v.lang : (lang === 'zh' ? 'zh-CN' : 'en-GB');
   u.rate = lang === 'zh' ? 0.85 : 0.9; u.pitch = 0.95;
-  $('replay').classList.add('on');
   u.onend = u.onerror = () => $('replay').classList.remove('on');
   synth.speak(u);
+}
+let playId = 0;
+function say() {
+  if (idx < 0) return;
+  stopAll();
+  const id = ++playId, done = () => { if (id === playId) $('replay').classList.remove('on'); };
+  $('replay').classList.add('on');
+  let fell = false;
+  const fallback = () => { if (id !== playId || fell) return; fell = true; sayTTS(); };
+  player.onended = done;
+  player.onerror = fallback;
+  player.src = 'audio/' + lang + '/' + String(idx + 1).padStart(3, '0') + '.mp3';
+  const p = player.play(); if (p) p.catch(fallback);
 }
 $('replay').onclick = () => { unlock(); say(); };
 
@@ -207,7 +224,7 @@ function reveal() {
   show();
 }
 $('again').onclick = () => {
-  if (synth) synth.cancel();
+  stopAll();
   done = false; arc.style.strokeDashoffset = 754;
   $('page').style.display = 'none'; $('btns').style.display = 'none';
   stage.style.display = 'block'; stage.classList.add('idle');

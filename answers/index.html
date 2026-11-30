@@ -120,13 +120,13 @@ function applyMute() { $('mute').innerHTML = muted ? MUTE_ICON : SPK_ICON; $('mu
 $('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('boa-lang', lang); applyLang(); if (idx >= 0 && !muted) say(); };
 $('mute').onclick = () => { muted = !muted; store.set('boa-muted', muted ? '1' : '0'); applyMute(); if (muted) stopAll(); else if (idx >= 0) say(); };
 
-// ---- pick an answer, avoiding the last 15 this phone saw
+// ---- pick an answer, avoiding the last 30 this phone saw
 let recent = []; try { recent = JSON.parse(store.get('boa-recent') || '[]'); } catch(e) {}
 let idx = -1;
 function pick() {
   const pool = ANSWERS.map((_, i) => i).filter(i => !recent.includes(i));
   idx = pool[Math.floor(Math.random() * pool.length)];
-  recent = [...recent, idx].slice(-15); store.set('boa-recent', JSON.stringify(recent));
+  recent = [...recent, idx].slice(-30); store.set('boa-recent', JSON.stringify(recent));
 }
 
 // ---- speech (Web Speech API, free, uses the phone's own voices)

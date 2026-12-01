@@ -1,4 +1,5 @@
 # printnest-tap
 NFC tap pages for PrintNest products (GitHub Pages).
 - `xmas/` – Christmas ornament page. Tag URL: `https://wengquan1119.github.io/printnest-tap/xmas/?n=Name`
+- `gift/` – personal gift page for the NFC gift stand (one folder per customer, e.g. `gift/melvin/`). Tap → gift box opens with confetti and a music-box "We Wish You a Merry Christmas", then the photo, the bilingual wish and "From ...", optional YouTube video. To add a customer: copy `gift/melvin/` to `gift/<name>/` and edit the `window.GIFT` block (name, message, photo file, video ID). Tag URL: `https://bookofanswerstap.netlify.app/gift/melvin/`
 - `answers/` – 答案之书 Book of Answers. Hold the book 3 s for a random answer (300 original short bilingual answers in `answers.js`), read aloud automatically in the chosen language (中/EN toggle, defaults to the phone's language; mute button top-right) using recorded voices in `answers/audio/` (Azure 晓晓 + Aria Dragon HD, made with `tools/make-voices/`), falling back to the phone's own voice if a file is missing. Tag URL: `https://bookofanswerstap.netlify.app/answers/` (Netlify, auto-deploys from main)

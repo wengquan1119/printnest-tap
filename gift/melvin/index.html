@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas · PrintNest</title>
+<meta name="description" content="A Christmas wish for you · 给你的圣诞祝福">
+<meta name="theme-color" content="#123A26">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="snow"></canvas><canvas id="fx"></canvas>
+<button id="mute" aria-label="Sound on/off">🔊</button>
+<main>
+  <div class="for" id="for"></div>
+  <h1 id="title"></h1>
+  <div class="gift wobble" id="gift" role="button" aria-label="Open gift 打开礼物">
+    <div class="box"></div><div class="lid"></div><div class="rib"></div><div class="bow"></div>
+  </div>
+  <div class="hint" id="hint">Tap the gift to open it<br>点礼物，打开你的祝福</div>
+  <section class="reveal" id="reveal">
+    <div class="polaroid"><div class="pic" id="pic"></div><div class="cap" id="cap"></div></div>
+    <div class="card"><div class="en" id="en"></div><div class="zh" id="zh"></div><div class="from" id="from"></div></div>
+    <div class="video" id="video" style="display:none"></div>
+    <div class="btns"><button class="again" id="again">🎵 Play again</button><button class="share" id="share">Share 分享</button></div>
+  </section>
+  <footer>Made with ❤ by PrintNest · 3D printed in Malaysia</footer>
+</main>
+<script>
+// ===== Edit this block for each customer =====
+window.GIFT = {
+  to: 'Melvin',
+  from: 'PrintNest',
+  msg_en: 'Wishing you a Christmas full of warmth, laughter and good company, and a 2027 that is even better than this year. Thank you for being part of our year. May this little Santa remind you that someone is thinking of you.',
+  msg_zh: '祝你圣诞快乐！愿你被温暖、欢笑和好朋友围绕，2027 年比今年更好。谢谢你今年的陪伴，愿这个小小的圣诞老人提醒你：有人在想着你。',
+  photo: '',        // e.g. 'photo.jpg' (put the file in this folder). Empty = placeholder.
+  caption: 'Merry Christmas, Melvin',
+  video: ''         // YouTube video ID (unlisted is fine), e.g. 'dQw4w9WgXcQ'. Empty = no video.
+};
+</script>
+<script src="../app.js"></script>
+</body>
+</html>

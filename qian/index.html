@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>摇一摇签筒 · Lucky Stick Fortune</title>
+<meta name="description" content="摇一摇，抽一支好运签 · Shake out a lucky stick and read your fortune">
+<meta name="theme-color" content="#8E0E1E">
+<style>
+  :root{--red:#B3132B;--deep:#5E0712;--gold:#F2B705;--gold2:#FFD966;--paper:#FFF7E6;--ink:#3A1A12}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(circle at 50% 0,#D42A3C 0,var(--red) 35%,var(--deep) 100%) fixed;background-color:var(--deep);color:var(--paper);display:flex;flex-direction:column;align-items:center;padding:62px 16px 28px;overflow-x:hidden;text-align:center;-webkit-user-select:none;user-select:none}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:0}
+  main{position:relative;z-index:1;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+  h1{font-size:30px;letter-spacing:4px;color:var(--gold2);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  h1 small{display:block;font-size:13px;letter-spacing:3px;font-weight:500;color:var(--paper);opacity:.8;margin-top:4px;text-transform:uppercase}
+  .step{font-size:15px;line-height:1.6;opacity:.95;margin-top:14px;min-height:48px}
+  .step b{color:var(--gold2)}
+  .top{position:fixed;top:12px;right:12px;z-index:5;display:flex;gap:8px}
+  .top button{font:inherit;font-size:14px;font-weight:700;height:38px;min-width:38px;padding:0 12px;border-radius:19px;border:1px solid rgba(255,255,255,.35);background:rgba(94,7,18,.65);color:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .top button svg{width:18px;height:18px}
+  .lang span{opacity:.45}.lang span.on{opacity:1;color:var(--gold2)}
+  .card{width:100%;background:rgba(0,0,0,.18);border:1px solid rgba(255,217,102,.35);border-radius:18px;padding:16px 14px;margin-top:14px}
+  .card h2{font-size:15px;font-weight:700;color:var(--gold2);letter-spacing:2px;margin-bottom:12px}
+  /* tube */
+  .tube{position:relative;width:96px;height:150px;margin:6px auto 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tube .body{position:absolute;left:8px;right:8px;top:30px;bottom:12px;background:linear-gradient(90deg,#7A0A18,#D42A3C 40%,#9C0F22);border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+  .tube .cap,.tube .base{position:absolute;left:4px;right:4px;height:16px;background:linear-gradient(90deg,#B98500,#FFD966 45%,#C99300);border-radius:5px}
+  .tube .cap{top:20px}.tube .base{bottom:4px}
+  .tube .fu{position:absolute;left:50%;top:70px;width:40px;height:40px;margin-left:-20px;border:2px solid var(--gold2);transform:rotate(45deg);display:flex;align-items:center;justify-content:center}
+  .tube .fu span{transform:rotate(-45deg);font-size:22px;font-weight:900;color:var(--gold2)}
+  .tube .stick{position:absolute;left:50%;top:-12px;width:9px;height:60px;margin-left:-4px;border-radius:3px 3px 1px 1px;background:var(--gold);opacity:0;transform:translateY(40px)}
+  .tube.shaking{animation:shake .12s linear 8}
+  .tube.out .stick{animation:pop .6s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+  @keyframes pop{to{opacity:1;transform:translateY(0)}}
+  .hint{font-size:12px;opacity:.7;margin-top:4px}
+  /* number + category pickers */
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .nums button{font:inherit;font-size:22px;font-weight:900;height:62px;padding-bottom:14px;border-radius:12px;border:3px solid transparent;cursor:pointer;color:#2A1200;position:relative}
+  .nums button small{position:absolute;left:0;right:0;bottom:4px;white-space:nowrap;overflow:hidden;font-size:10px;font-weight:700;opacity:.75}
+  .nums .t0{background:linear-gradient(#FFE27A,#F2B705)}
+  .nums .t1{background:linear-gradient(#E8435A,#B3132B);color:#FFF3D6}
+  .nums .t2{background:linear-gradient(#FFFFFF,#E9E2D2)}
+  .nums .t3{background:linear-gradient(#9A9A9A,#5E5E5E);color:#fff}
+  .nums button.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(255,217,102,.7);transform:scale(1.05)}
+  .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .cats button{font:inherit;font-size:17px;font-weight:700;padding:14px 8px;border-radius:12px;border:1px solid rgba(255,217,102,.55);background:rgba(255,247,230,.08);color:var(--paper);cursor:pointer}
+  .cats button:disabled{opacity:.35}
+  .cats button:not(:disabled):active{background:rgba(255,217,102,.25)}
+  /* result slip */
+  .slip{display:none;width:100%;margin-top:18px;background:var(--paper);color:var(--ink);border-radius:14px;padding:22px 18px 20px;box-shadow:0 14px 34px rgba(0,0,0,.45);position:relative;animation:open .7s cubic-bezier(.2,1.3,.4,1);border-top:10px solid var(--red)}
+  .slip:before{content:"";position:absolute;inset:6px;border:1.5px solid rgba(179,19,43,.35);border-radius:10px;pointer-events:none}
+  @keyframes open{from{transform:translateY(40px) scale(.85);opacity:0}to{transform:none;opacity:1}}
+  .slip .head{font-size:13px;letter-spacing:2px;color:#8B5A1A;font-weight:700}
+  .slip .tier{display:inline-block;margin-top:10px;font-size:22px;font-weight:900;padding:4px 18px;border-radius:20px;color:#fff;background:var(--red);letter-spacing:4px}
+  .slip .tier.t0{background:linear-gradient(90deg,#C99300,#F2B705);color:#3A2000}
+  .slip .tier.t2{background:#6B5B4B}
+  .slip .tier.t3{background:#3F3F46}
+  .fix{display:none;margin-top:14px;background:#FCE3B0;border:1.5px dashed #C99300;border-radius:10px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5}
+  .fix b{display:block;font-size:12px;color:#8B5A1A;letter-spacing:1px;margin-bottom:2px}
+  .slip .cat{font-size:13px;margin-top:10px;color:#8B5A1A}
+  .slip .poem{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif;font-size:23px;font-weight:700;line-height:1.7;margin-top:12px;letter-spacing:2px;color:#8E0E1E}
+  .slip .exp{font-size:16px;line-height:1.6;margin-top:10px}
+  .slip .exp2{font-size:13px;line-height:1.5;margin-top:6px;color:#8a7766}
+  body.en .slip .exp{font-family:Georgia,"Times New Roman",serif;font-size:17px}
+  .extra{display:flex;gap:8px;margin-top:16px;text-align:left}
+  .extra div{flex:1;background:#FBEBD0;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.4}
+  .extra b{display:block;font-size:11px;color:#8B5A1A;letter-spacing:1px}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2)}
+  .replay{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font:inherit;font-size:15px;font-weight:700;padding:10px 20px;border-radius:24px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+  .replay.on{background:var(--ink);color:var(--paper)}
+  .replay svg{width:18px;height:18px}
+  .novoice{font-size:12px;color:#8a6d6d;margin-top:8px;display:none}
+  .btns{display:none;gap:10px;margin-top:14px;width:100%;flex-wrap:wrap}
+  .btns button{flex:1 1 40%;font:inherit;font-size:15px;font-weight:700;padding:13px 8px;border-radius:12px;border:0;cursor:pointer}
+  .b1{background:var(--gold);color:#3A2000}
+  .b2{background:rgba(255,255,255,.12);color:var(--paper);border:1px solid rgba(255,255,255,.35)!important}
+  body.en h1{letter-spacing:1px;font-size:28px}body.en .slip .tier{letter-spacing:1px;font-size:19px}body.en .slip .head{letter-spacing:1px}body.en .extra b,body.en .card h2{letter-spacing:0}
+  footer{margin-top:22px;font-size:12px;opacity:.6;line-height:1.6}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+  <div class="top">
+    <button class="lang" id="lang" aria-label="Language 语言"><span data-l="zh">中</span>/<span data-l="en">EN</span></button>
+    <button id="mute" aria-label="Sound 声音"></button>
+  </div>
+  <h1 id="h1"></h1>
+  <div class="step" id="step"></div>
+
+  <div id="pick">
+    <div class="tube" id="tube" role="button"><div class="stick" id="tstick"></div><div class="body"></div><div class="cap"></div><div class="base"></div><div class="fu"><span>福</span></div></div>
+    <div class="hint" id="hint"></div>
+    <div class="card"><h2 id="h_num"></h2><div class="nums" id="nums"></div></div>
+    <div class="card"><h2 id="h_cat"></h2><div class="cats" id="cats"></div></div>
+  </div>
+
+  <div class="slip" id="slip">
+    <div class="head" id="s_head"></div>
+    <div class="tier" id="s_tier"></div>
+    <div class="cat" id="s_cat"></div>
+    <div class="poem" id="s_poem"></div>
+    <div class="exp" id="s_exp"></div>
+    <div class="exp2" id="s_exp2"></div>
+    <div class="fix" id="fix"><b id="l_fix"></b><span id="s_fix"></span></div>
+    <div class="extra"><div><b id="l_yi"></b><span id="s_yi"></span></div><div><b id="l_col"></b><span id="s_col"></span></div></div>
+    <button class="replay" id="replay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="replayTxt"></span></button>
+    <div class="novoice" id="novoice"></div>
+  </div>
+  <div class="btns" id="btns">
+    <button class="b1" id="other"></button>
+    <button class="b1" id="again"></button>
+    <button class="b2" id="share"></button>
+  </div>
+  <footer><span id="nudge"></span><br>© 2026 PrintNest · 3D printed in Malaysia</footer>
+</main>
+<script src="qian.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const SPK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>', MUTE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>';
+const CN = ['零','一','二','三','四','五','六','七','八'];
+let lang = store.get('qian-lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+let muted = store.get('qian-muted') === '1';
+const L = () => lang === 'zh' ? 0 : 1;
+const TXT = {
+  zh: { h1: '摇一摇签筒<small>Lucky Stick Fortune</small>', start: '心里想着新年愿望，<b>摇一摇签筒</b><br>掉出一支签后，选它的号码',
+        pickCat: '第 <b>{n}</b> 号签！想问哪一方面？', done: '这是你的签文', back: '换一个问题，或者再摇一次',
+        hNum: '① 你抽到几号签？', hCat: '② 想问什么？', hint: '没有签筒？点一下上面的签筒，帮你随机抽', head: (n, nm) => '第' + CN[n] + '签 · ' + nm,
+        cat: c => '问' + c, fix: '🧧 化解方法', yi: '今日宜', col: '幸运色', replay: '再听一次', other: '问别的方面', again: '再摇一次', share: '分享好运', copied: '已复制',
+        novoice: '这台手机没有中文语音，可以在手机设置里下载。', nudge: '签文图个开心，好坏都是提醒，好运靠自己争取！',
+        speak: (q, e) => '第' + CN[q.n] + '签，' + TIERS[q.tier][0] + '。' + e[0] + '。' + e[1] + (e[3] ? '化解方法：' + e[3] : ''),
+        shareTxt: (q, e) => '我在新年摇到了第' + CN[q.n] + '签【' + TIERS[q.tier][0] + '】：' + e[0] },
+  en: { h1: 'Lucky Stick Fortune<small>摇一摇签筒</small>', start: 'Make a New Year wish and <b>shake the tube</b><br>When a stick falls out, tap its number',
+        pickCat: 'Stick <b>{n}</b>! What would you like to ask about?', done: 'Here is your fortune', back: 'Ask about something else, or shake again',
+        hNum: '① Which stick did you get?', hCat: '② Ask about…', hint: 'No tube? Tap the tube above and we’ll draw for you', head: (n, nm) => 'STICK ' + n + ' · ' + nm,
+        cat: c => c, fix: '🧧 How to turn it around', yi: 'Lucky to-do', col: 'Lucky colour', replay: 'Hear it again', other: 'Ask something else', again: 'Shake again', share: 'Share the luck', copied: 'Copied',
+        novoice: 'This phone has no English voice installed.', nudge: 'Fortunes are for fun. Your luck is in your own hands!',
+        speak: (q, e) => 'Stick ' + q.n + '. ' + TIERS[q.tier][1] + '. ' + e[2] + (e[4] ? ' To turn it around: ' + e[4] : ''),
+        shareTxt: (q, e) => 'I shook out stick ' + q.n + ' (' + TIERS[q.tier][1] + '): ' + e[2] }
+};
+
+// ---- state
+let num = 0, cat = '', cur = null, stepKey = 'start';
+const params = new URLSearchParams(location.search);
+// ---- pickers
+const nums = $('nums'), cats = $('cats');
+QIAN.forEach(q => { const b = document.createElement('button'); b.className = 't' + q.tier; b.dataset.n = q.n; b.innerHTML = q.n + '<small></small>'; b.onclick = () => chooseNum(q.n); nums.appendChild(b); });
+Object.keys(CATS).forEach(k => { const b = document.createElement('button'); b.dataset.c = k; b.disabled = true; b.onclick = () => chooseCat(k); cats.appendChild(b); });
+function chooseNum(n) {
+  unlock(); num = n;
+  nums.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
+  cats.querySelectorAll('button').forEach(b => b.disabled = false);
+  setStep('pickCat'); if (navigator.vibrate) navigator.vibrate(15);
+  $('h_cat').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function chooseCat(k) { unlock(); cat = k; draw(); }
+
+// ---- pick a 签文 variant, avoiding ones this phone has seen recently for the same stick + category
+function draw() {
+  const q = QIAN[num - 1], list = q[cat], key = 'qian-seen-' + num + cat;
+  let seen = []; try { seen = JSON.parse(store.get(key) || '[]'); } catch(e) {}
+  let pool = list.map((_, i) => i).filter(i => !seen.includes(i)); if (!pool.length) { seen = []; pool = list.map((_, i) => i); }
+  const i = pool[Math.floor(Math.random() * pool.length)];
+  seen = [...seen, i].slice(-(list.length - 1)); store.set(key, JSON.stringify(seen));
+  cur = { q, e: list[i], yi: YI[Math.floor(Math.random() * YI.length)], col: COLORS[Math.floor(Math.random() * COLORS.length)] };
+  $('pick').style.display = 'none'; $('slip').style.display = 'block'; $('btns').style.display = 'flex';
+  const s = $('slip'); s.style.animation = 'none'; void s.offsetWidth; s.style.animation = '';
+  setStep('done'); fillSlip(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (navigator.vibrate) navigator.vibrate([30, 50, 70]);
+  if (q.tier === 0) burst(); 
+  if (!muted) setTimeout(say, 500);
+}
+function fillSlip() {
+  if (!cur) return; const { q, e, yi, col } = cur, t = TXT[lang];
+  $('s_head').textContent = t.head(q.n, q.name[L()]);
+  $('s_tier').textContent = TIERS[q.tier][L()]; $('s_tier').className = 'tier t' + q.tier;
+  $('s_cat').textContent = CATS[cat][2] + ' ' + t.cat(CATS[cat][L()]);
+  $('s_poem').innerHTML = e[0].replace('，', '，<br>');
+  $('s_exp').textContent = lang === 'zh' ? e[1] : e[2];
+  $('s_exp2').textContent = lang === 'zh' ? e[2] : e[1];
+  $('fix').style.display = e[3] ? 'block' : 'none'; $('l_fix').textContent = t.fix; $('s_fix').textContent = e[3] ? (lang === 'zh' ? e[3] : e[4]) : '';
+  $('s_yi').textContent = yi[L()];
+  $('s_col').innerHTML = '<i class="dot" style="background:' + col[2] + '"></i>' + col[L()];
+}
+function reset(keepNum) {
+  stopAll(); cur = null;
+  $('slip').style.display = 'none'; $('btns').style.display = 'none'; $('pick').style.display = 'block';
+  if (!keepNum) { num = 0; nums.querySelectorAll('button').forEach(b => b.classList.remove('on')); cats.querySelectorAll('button').forEach(b => b.disabled = true); setStep('start'); }
+  else setStep('pickCat');
+  $('tube').classList.remove('out');
+}
+$('other').onclick = () => { reset(true); setTimeout(() => $('h_cat').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); };
+$('again').onclick = () => reset(false);
+
+// ---- tap the drawn tube = random draw (for people without the keychain, or just for fun)
+$('tube').onclick = () => {
+  unlock(); const t = $('tube'); t.classList.remove('out', 'shaking'); void t.offsetWidth; t.classList.add('shaking');
+  if (navigator.vibrate) navigator.vibrate([20, 40, 20, 40, 20, 40, 20]);
+  setTimeout(() => { const n = 1 + Math.floor(Math.random() * 8); $('tstick').style.background = ['#F2B705', '#D42A3C', '#FFFFFF', '#8A8A8A'][QIAN[n - 1].tier]; t.classList.remove('shaking'); t.classList.add('out'); chooseNum(n); }, 1000);
+};
+
+// ---- language + mute
+function setStep(k) { stepKey = k; $('step').innerHTML = TXT[lang][k].replace('{n}', num); }
+function applyLang() {
+  const t = TXT[lang];
+  document.documentElement.lang = lang; document.body.classList.toggle('en', lang === 'en');
+  document.querySelectorAll('.lang span').forEach(s => s.classList.toggle('on', s.dataset.l === lang));
+  $('h1').innerHTML = t.h1; setStep(stepKey); $('h_num').textContent = t.hNum; $('h_cat').textContent = t.hCat; $('hint').textContent = t.hint;
+  nums.querySelectorAll('button').forEach(b => b.querySelector('small').textContent = TIERS[QIAN[b.dataset.n - 1].tier][L()].split(' ')[0]);   // EN: Supreme / Great / Good / Bad
+  cats.querySelectorAll('button').forEach(b => b.textContent = CATS[b.dataset.c][2] + ' ' + CATS[b.dataset.c][L()]);
+  $('l_yi').textContent = t.yi; $('l_col').textContent = t.col; $('replayTxt').textContent = t.replay;
+  $('other').textContent = t.other; $('again').textContent = t.again; $('share').textContent = t.share; $('novoice').textContent = t.novoice; $('nudge').textContent = t.nudge;
+  fillSlip();
+}
+function applyMute() { $('mute').innerHTML = muted ? MUTE : SPK; $('mute').setAttribute('aria-pressed', muted ? 'true' : 'false'); }
+$('lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('qian-lang', lang); applyLang(); if (cur && !muted) say(); };
+$('mute').onclick = () => { muted = !muted; store.set('qian-muted', muted ? '1' : '0'); applyMute(); if (muted) stopAll(); else if (cur) say(); };
+
+// ---- speech (Web Speech API, the phone's own voice, free)
+const synth = window.speechSynthesis; let voices = [], unlocked = false;
+function loadVoices() { voices = synth ? synth.getVoices() : []; }
+if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
+function voiceFor(l) {
+  const V = v => (v.lang || '').toLowerCase().replace('_', '-');
+  const pref = l === 'zh' ? ['zh-cn', 'cmn', 'zh-sg', 'zh-tw', 'zh-hk', 'zh'] : ['en-gb', 'en-us', 'en-au', 'en'];
+  for (const p of pref) { const v = voices.find(v => V(v).startsWith(p)); if (v) return v; }
+  return null;
+}
+function unlock() { if (unlocked || !synth) return; unlocked = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch (e) {} }
+function stopAll() { if (synth) synth.cancel(); $('replay').classList.remove('on'); }
+function say() {
+  if (!cur) return; stopAll();
+  if (!synth) { $('novoice').style.display = 'block'; return; }
+  const u = new SpeechSynthesisUtterance(TXT[lang].speak(cur.q, cur.e)), v = voiceFor(lang);
+  if (v) u.voice = v; else if (voices.length) $('novoice').style.display = 'block';
+  u.lang = v ? v.lang : (lang === 'zh' ? 'zh-CN' : 'en-GB'); u.rate = lang === 'zh' ? 0.85 : 0.92; u.pitch = 1;
+  u.onend = u.onerror = () => $('replay').classList.remove('on');
+  $('replay').classList.add('on'); synth.speak(u);
+}
+$('replay').onclick = () => { unlock(); say(); };
+$('share').onclick = async () => {
+  if (!cur) return; const text = TXT[lang].shareTxt(cur.q, cur.e), url = location.href.split('?')[0];
+  try { if (navigator.share) await navigator.share({ title: lang === 'zh' ? '摇一摇签筒' : 'Lucky Stick Fortune', text, url });
+        else { await navigator.clipboard.writeText(text + ' ' + url); $('share').textContent = TXT[lang].copied; } } catch (e) {}
+};
+
+// ---- falling gold sparks; a big burst for 上上签
+const cv = $('fx'), cx = cv.getContext('2d'); let W, H; const P = [];
+function rs() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; } rs(); addEventListener('resize', rs);
+for (let i = 0; i < 26; i++) P.push({ x: Math.random(), y: Math.random(), v: .0006 + Math.random() * .0012, r: 1 + Math.random() * 2, p: Math.random() * 6 });
+let B = [];
+function burst() { for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI * 2, s = .004 + Math.random() * .012; B.push({ x: .5, y: .3, vx: Math.cos(a) * s, vy: Math.sin(a) * s - .008, life: 1, c: Math.random() < .5 ? '#FFD966' : '#FF5A6E' }); } }
+(function loop(t) {
+  cx.clearRect(0, 0, W, H);
+  for (const s of P) { s.y += s.v; if (s.y > 1.02) { s.y = -.02; s.x = Math.random(); } cx.globalAlpha = .35 + .4 * Math.sin(s.p + (t || 0) / 700); cx.fillStyle = '#FFD966'; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r * devicePixelRatio, 0, 7); cx.fill(); }
+  B = B.filter(b => b.life > 0); for (const b of B) { b.x += b.vx; b.y += b.vy; b.vy += .0004; b.life -= .012; cx.globalAlpha = Math.max(0, b.life); cx.fillStyle = b.c; cx.fillRect(b.x * W, b.y * H, 5 * devicePixelRatio, 5 * devicePixelRatio); }
+  cx.globalAlpha = 1; requestAnimationFrame(loop);
+})();
+
+applyLang(); applyMute();
+const pn = +params.get('n'); if (pn >= 1 && pn <= 8) chooseNum(pn);
+</script>
+</body>
+</html>

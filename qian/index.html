@@ -39,7 +39,7 @@
   /* number + category pickers */
   .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .nums button{font:inherit;font-size:22px;font-weight:900;height:62px;padding-bottom:14px;border-radius:12px;border:3px solid transparent;cursor:pointer;color:#2A1200;position:relative}
-  .nums button small{position:absolute;left:0;right:0;bottom:3px;font-size:10px;font-weight:700;opacity:.75}
+  .nums button small{position:absolute;left:0;right:0;bottom:4px;white-space:nowrap;overflow:hidden;font-size:10px;font-weight:700;opacity:.75}
   .nums .t0{background:linear-gradient(#FFE27A,#F2B705)}
   .nums .t1{background:linear-gradient(#E8435A,#B3132B);color:#FFF3D6}
   .nums .t2{background:linear-gradient(#FFFFFF,#E9E2D2)}
@@ -210,7 +210,7 @@ function applyLang() {
   document.documentElement.lang = lang; document.body.classList.toggle('en', lang === 'en');
   document.querySelectorAll('.lang span').forEach(s => s.classList.toggle('on', s.dataset.l === lang));
   $('h1').innerHTML = t.h1; setStep(stepKey); $('h_num').textContent = t.hNum; $('h_cat').textContent = t.hCat; $('hint').textContent = t.hint;
-  nums.querySelectorAll('button').forEach(b => b.querySelector('small').textContent = TIERS[QIAN[b.dataset.n - 1].tier][L()]);
+  nums.querySelectorAll('button').forEach(b => b.querySelector('small').textContent = TIERS[QIAN[b.dataset.n - 1].tier][L()].split(' ')[0]);   // EN: Supreme / Great / Good / Bad
   cats.querySelectorAll('button').forEach(b => b.textContent = CATS[b.dataset.c][2] + ' ' + CATS[b.dataset.c][L()]);
   $('l_yi').textContent = t.yi; $('l_col').textContent = t.col; $('replayTxt').textContent = t.replay;
   $('other').textContent = t.other; $('again').textContent = t.again; $('share').textContent = t.share; $('novoice').textContent = t.novoice; $('nudge').textContent = t.nudge;

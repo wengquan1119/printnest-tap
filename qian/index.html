@@ -43,6 +43,7 @@
   .nums .t0{background:linear-gradient(#FFE27A,#F2B705)}
   .nums .t1{background:linear-gradient(#E8435A,#B3132B);color:#FFF3D6}
   .nums .t2{background:linear-gradient(#FFFFFF,#E9E2D2)}
+  .nums .t3{background:linear-gradient(#9A9A9A,#5E5E5E);color:#fff}
   .nums button.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold2),0 0 18px rgba(255,217,102,.7);transform:scale(1.05)}
   .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
   .cats button{font:inherit;font-size:17px;font-weight:700;padding:14px 8px;border-radius:12px;border:1px solid rgba(255,217,102,.55);background:rgba(255,247,230,.08);color:var(--paper);cursor:pointer}
@@ -56,6 +57,9 @@
   .slip .tier{display:inline-block;margin-top:10px;font-size:22px;font-weight:900;padding:4px 18px;border-radius:20px;color:#fff;background:var(--red);letter-spacing:4px}
   .slip .tier.t0{background:linear-gradient(90deg,#C99300,#F2B705);color:#3A2000}
   .slip .tier.t2{background:#6B5B4B}
+  .slip .tier.t3{background:#3F3F46}
+  .fix{display:none;margin-top:14px;background:#FCE3B0;border:1.5px dashed #C99300;border-radius:10px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5}
+  .fix b{display:block;font-size:12px;color:#8B5A1A;letter-spacing:1px;margin-bottom:2px}
   .slip .cat{font-size:13px;margin-top:10px;color:#8B5A1A}
   .slip .poem{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif;font-size:23px;font-weight:700;line-height:1.7;margin-top:12px;letter-spacing:2px;color:#8E0E1E}
   .slip .exp{font-size:16px;line-height:1.6;margin-top:10px}
@@ -101,6 +105,7 @@
     <div class="poem" id="s_poem"></div>
     <div class="exp" id="s_exp"></div>
     <div class="exp2" id="s_exp2"></div>
+    <div class="fix" id="fix"><b id="l_fix"></b><span id="s_fix"></span></div>
     <div class="extra"><div><b id="l_yi"></b><span id="s_yi"></span></div><div><b id="l_col"></b><span id="s_col"></span></div></div>
     <button class="replay" id="replay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="replayTxt"></span></button>
     <div class="novoice" id="novoice"></div>
@@ -125,16 +130,16 @@ const TXT = {
   zh: { h1: '摇一摇签筒<small>Lucky Stick Fortune</small>', start: '心里想着新年愿望，<b>摇一摇签筒</b><br>掉出一支签后，选它的号码',
         pickCat: '第 <b>{n}</b> 号签！想问哪一方面？', done: '这是你的签文', back: '换一个问题，或者再摇一次',
         hNum: '① 你抽到几号签？', hCat: '② 想问什么？', hint: '没有签筒？点一下上面的签筒，帮你随机抽', head: (n, nm) => '第' + CN[n] + '签 · ' + nm,
-        cat: c => '问' + c, yi: '今日宜', col: '幸运色', replay: '再听一次', other: '问别的方面', again: '再摇一次', share: '分享好运', copied: '已复制',
-        novoice: '这台手机没有中文语音，可以在手机设置里下载。', nudge: '签文图个吉利开心，好运靠自己争取！',
-        speak: (q, e) => '第' + CN[q.n] + '签，' + TIERS[q.tier][0] + '。' + e[0] + '。' + e[1],
+        cat: c => '问' + c, fix: '🧧 化解方法', yi: '今日宜', col: '幸运色', replay: '再听一次', other: '问别的方面', again: '再摇一次', share: '分享好运', copied: '已复制',
+        novoice: '这台手机没有中文语音，可以在手机设置里下载。', nudge: '签文图个开心，好坏都是提醒，好运靠自己争取！',
+        speak: (q, e) => '第' + CN[q.n] + '签，' + TIERS[q.tier][0] + '。' + e[0] + '。' + e[1] + (e[3] ? '化解方法：' + e[3] : ''),
         shareTxt: (q, e) => '我在新年摇到了第' + CN[q.n] + '签【' + TIERS[q.tier][0] + '】：' + e[0] },
   en: { h1: 'Lucky Stick Fortune<small>摇一摇签筒</small>', start: 'Make a New Year wish and <b>shake the tube</b><br>When a stick falls out, tap its number',
         pickCat: 'Stick <b>{n}</b>! What would you like to ask about?', done: 'Here is your fortune', back: 'Ask about something else, or shake again',
         hNum: '① Which stick did you get?', hCat: '② Ask about…', hint: 'No tube? Tap the tube above and we’ll draw for you', head: (n, nm) => 'STICK ' + n + ' · ' + nm,
-        cat: c => c, yi: 'Lucky to-do', col: 'Lucky colour', replay: 'Hear it again', other: 'Ask something else', again: 'Shake again', share: 'Share the luck', copied: 'Copied',
+        cat: c => c, fix: '🧧 How to turn it around', yi: 'Lucky to-do', col: 'Lucky colour', replay: 'Hear it again', other: 'Ask something else', again: 'Shake again', share: 'Share the luck', copied: 'Copied',
         novoice: 'This phone has no English voice installed.', nudge: 'Fortunes are for fun. Your luck is in your own hands!',
-        speak: (q, e) => 'Stick ' + q.n + '. ' + TIERS[q.tier][1] + '. ' + e[2],
+        speak: (q, e) => 'Stick ' + q.n + '. ' + TIERS[q.tier][1] + '. ' + e[2] + (e[4] ? ' To turn it around: ' + e[4] : ''),
         shareTxt: (q, e) => 'I shook out stick ' + q.n + ' (' + TIERS[q.tier][1] + '): ' + e[2] }
 };
 
@@ -177,6 +182,7 @@ function fillSlip() {
   $('s_poem').innerHTML = e[0].replace('，', '，<br>');
   $('s_exp').textContent = lang === 'zh' ? e[1] : e[2];
   $('s_exp2').textContent = lang === 'zh' ? e[2] : e[1];
+  $('fix').style.display = e[3] ? 'block' : 'none'; $('l_fix').textContent = t.fix; $('s_fix').textContent = e[3] ? (lang === 'zh' ? e[3] : e[4]) : '';
   $('s_yi').textContent = yi[L()];
   $('s_col').innerHTML = '<i class="dot" style="background:' + col[2] + '"></i>' + col[L()];
 }
@@ -194,7 +200,7 @@ $('again').onclick = () => reset(false);
 $('tube').onclick = () => {
   unlock(); const t = $('tube'); t.classList.remove('out', 'shaking'); void t.offsetWidth; t.classList.add('shaking');
   if (navigator.vibrate) navigator.vibrate([20, 40, 20, 40, 20, 40, 20]);
-  setTimeout(() => { const n = 1 + Math.floor(Math.random() * 8); $('tstick').style.background = ['#F2B705', '#D42A3C', '#FFFFFF'][QIAN[n - 1].tier]; t.classList.remove('shaking'); t.classList.add('out'); chooseNum(n); }, 1000);
+  setTimeout(() => { const n = 1 + Math.floor(Math.random() * 8); $('tstick').style.background = ['#F2B705', '#D42A3C', '#FFFFFF', '#8A8A8A'][QIAN[n - 1].tier]; t.classList.remove('shaking'); t.classList.add('out'); chooseNum(n); }, 1000);
 };
 
 // ---- language + mute

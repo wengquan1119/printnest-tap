@@ -1,6 +1,7 @@
-// 摇一摇签筒 · Lucky-stick fortunes — 8 sticks × 4 categories × 10 original 签文 = 320, plus 宜 tips and lucky colours.
+// 摇一摇签筒 · Lucky-stick fortunes — 8 sticks × 4 categories × 10 original 签文 = 320 (stick 8 = 下签 with 化解), plus 宜 tips and lucky colours.
 // Written for PrintNest. Not copied from any temple 签文 collection (a few lines quote or adapt public-domain classical poems).
-// tier: 0 = 上上签, 1 = 上签, 2 = 中签.   Each 签文: [poem 中文, explanation 中文, explanation English]
+// tier: 0 = 上上签, 1 = 上签, 2 = 中签, 3 = 下签.   Each 签文: [poem 中文, explanation 中文, explanation English]
+// 下签 entries add [化解 中文, remedy English]: what to do about it, so every slip ends on something useful.
 const QIAN = [
 // ===== 第一签 · 金龙腾云 · 上上签
 { n: 1, tier: 0, name: ['金龙腾云', 'Golden Dragon Soars'],
@@ -359,59 +360,60 @@ const QIAN = [
    ['太阳出来照满堂，家人身体渐安康', '家人身体渐渐好转。', 'Family members’ health gradually improves.']
   ]
 },
-// ===== 第八签 · 稳扎稳打 · 中签
-{ n: 8, tier: 2, name: ['稳扎稳打', 'Steady Steps Win'],
+// ===== 第八签 · 风雨待晴 · 下签（每条附化解方法）
+{ n: 8, tier: 3, name: ['风雨待晴', 'Wait Out the Storm'],
   career: [
-   ['稳扎稳打步步行，不求快来但求赢', '稳一点比快一点更重要。', 'Being steady matters more than being fast.'],
-   ['先求稳来再求变，根基扎牢不怕风', '先稳住现在的工作，再考虑改变。', 'Secure what you have before making changes.'],
-   ['三思而后再行动，一步一个脚印深', '重要决定多想几次再做。', 'Think twice before big decisions.'],
-   ['老马识途不迷路，经验就是你的宝', '用你的经验，比冒险更好。', 'Lean on your experience rather than taking risks.'],
-   ['宁走十步稳当路，不走一步险山崖', '避开冒险的捷径。', 'Avoid risky shortcuts.'],
-   ['小舟慢慢靠岸边，手头工作先完成', '先把手上的事做完，再接新的。', 'Finish what’s in hand before taking on more.'],
-   ['磨刀不误砍柴工，准备充足好开工', '准备工作做足，事情会顺。', 'Prepare well and the job goes smoothly.'],
-   ['一步一阶上楼台，莫跳台阶免摔跤', '按部就班，别想一步登天。', 'Go step by step; don’t try to leap to the top.'],
-   ['山高路远脚下稳，同伴互助好过关', '和同事互相帮忙，一起过关。', 'Help your colleagues and get through together.'],
-   ['今日辛苦明日甜，守住本分得人缘', '做好本分，大家会信任你。', 'Do your job well and people will trust you.']
+   ['逆风行船浪打头，用尽力气不过洲', '最近做事容易事倍功半，努力了也不一定马上有结果。', 'Lately you push hard for little result.', '先把手上最重要的一件事做好，其他的放一放。', 'Focus on the single most important task and let the rest wait.'],
+   ['小人暗处说长短，背后冷箭最难防', '要提防有人在背后说闲话或抢功劳。', 'Watch out for gossip or someone taking credit for your work.', '重要的事留下文字记录，少在背后谈论别人。', 'Keep written records of key work and don’t gossip yourself.'],
+   ['急水滩头莫放舟，贪快反把船来丢', '太急着做决定容易出错，冲动换工作、签约都要小心。', 'Rushing decisions leads to mistakes. Be careful with sudden job changes or contracts.', '重大决定等三天再做，问两个信得过的人。', 'Wait three days before big decisions and ask two people you trust.'],
+   ['乌云压顶雨未停，出门三步又回程', '计划容易被打乱，进度会拖延。', 'Plans get disrupted and things run late.', '给每件事多留一点缓冲时间，准备好 B 计划。', 'Add buffer time to everything and keep a plan B ready.'],
+   ['一言不合起风波，口舌是非惹人多', '容易和同事、上司起口角。', 'Arguments with colleagues or your boss come easily.', '想反驳前先深呼吸十秒，有话私下好好说。', 'Take ten breaths before you argue, and talk privately.'],
+   ['马失前蹄因路滑，粗心一次误大事', '粗心大意会出错，文件、数字要多检查。', 'Carelessness causes errors. Double-check documents and numbers.', '交出去之前再看一遍，重要的请别人帮你看。', 'Recheck before you send anything, and get a second pair of eyes on key work.'],
+   ['独木桥上人太挤，硬要过桥易落水', '竞争激烈，硬碰硬会吃亏。', 'Competition is fierce; going head-to-head will cost you.', '换条路走，找别人没注意到的小机会。', 'Take another route and look for small chances others overlook.'],
+   ['借来的伞遮不住，靠人不如靠自己', '答应帮你的人可能会失约。', 'People who promised to help may let you down.', '重要的事自己准备，不要全部押在别人身上。', 'Prepare key things yourself; don’t rely fully on others.'],
+   ['冬天种花花不开，时机未到莫强栽', '现在不是开新项目的好时机。', 'Now isn’t the right time to start something new.', '先学习、充电、打基础，等春天再出手。', 'Use this time to learn and prepare, then act when spring comes.'],
+   ['灯油将尽火微微，再熬下去身先累', '工作太累，状态下滑。', 'You’re overworked and your energy is fading.', '好好休一天假，睡饱了效率反而更高。', 'Take a proper day off; you’ll work better after sleeping well.']
   ],
   love: [
-   ['稳稳当当一份情，不吵不闹到天明', '感情稳定，平安是福。', 'A steady love; peace is a blessing.'],
-   ['慢慢了解慢慢爱，不急不躁才长久', '刚认识的人，慢慢了解。', 'With someone new, take time to get to know them.'],
-   ['一步一步走近你，诚心诚意最可贵', '真诚最打动人心。', 'Sincerity moves hearts most.'],
-   ['老树根深叶也稳，信任就是好根基', '信任是感情的基础。', 'Trust is the foundation of love.'],
-   ['先做朋友后做伴，细水慢流情更深', '从朋友开始，感情更牢。', 'Start as friends for a stronger bond.'],
-   ['风大浪大船要稳，遇事商量不争吵', '遇到问题好好商量。', 'Talk problems through calmly.'],
-   ['一日三餐两人吃，平凡日子最甜蜜', '一起吃饭聊天就是幸福。', 'Sharing meals and chatting is happiness.'],
-   ['桥要一块一块铺，心要一点一点暖', '用行动慢慢温暖对方。', 'Warm their heart slowly with your actions.'],
-   ['不急不慢等花开，属于你的不会走', '属于你的缘分不会跑掉。', 'What is meant for you won’t run away.'],
-   ['站稳脚跟再许诺，说到做到才动人', '说到做到，比甜言蜜语更动人。', 'Keeping promises beats sweet words.']
+   ['月被云遮不见光，心事重重各一方', '两人之间有隔阂，各想各的。', 'There’s distance between you; each is lost in their own thoughts.', '找个安静的时间，好好吃顿饭，把话说开。', 'Find a quiet time over a meal and talk it out.'],
+   ['花开花落总无常，强摘的瓜不会香', '一厢情愿的感情难有结果。', 'One-sided love rarely works out.', '给对方空间，也给自己留尊严，把心思放回自己身上。', 'Give them space, keep your dignity, and focus on yourself.'],
+   ['旧情如线乱如麻，越理越乱越心伤', '和前任或旧事纠缠不清，让你很累。', 'Tangled feelings about an ex or the past wear you out.', '删掉会让你难过的聊天记录，约朋友出去走走。', 'Delete the chats that hurt you and go out with friends.'],
+   ['醋意一起风浪大，疑心生出暗鬼来', '容易吃醋、猜疑，引发争吵。', 'Jealousy and suspicion may cause fights.', '有疑问就直接问，不要自己乱猜。', 'If something bothers you, ask directly instead of guessing.'],
+   ['桃花虽多是烂桃，甜言蜜语要提防', '身边出现的人不一定真心。', 'Not everyone who comes close is sincere.', '慢慢观察，看行动不要只听好话，借钱的一律不借。', 'Watch actions, not words. Never lend money to a new love interest.'],
+   ['冷风吹过空庭院，等的人儿迟迟来', '单身的人缘分来得慢，会有点寂寞。', 'Love is slow to come and you may feel lonely.', '多参加活动、学新东西，让自己发光，缘分自然靠近。', 'Join activities, learn new things, let yourself shine, and love will find you.'],
+   ['一句气话千斤重，说出口时难收回', '吵架时容易说出伤人的话。', 'In arguments you may say things that hurt.', '吵架不翻旧账，不说分手，气消了再谈。', 'Don’t bring up old issues or threaten to leave. Talk once you’ve cooled down.'],
+   ['两地相隔信难通，忙中冷落意难同', '太忙而冷落了对方。', 'Busyness makes you neglect your partner.', '每天留十分钟专心聊天，不看手机做别的。', 'Set aside ten focused minutes a day to talk, phone down.'],
+   ['长辈不喜意难平，好事多磨路不平', '家人可能不太支持，感情路有阻碍。', 'Family may not be supportive; the road is bumpy.', '多花时间和家人相处，用行动慢慢证明。', 'Spend time with the family and prove yourself through actions.'],
+   ['钱字当头情变淡，柴米油盐起争端', '容易为钱的事吵架。', 'Money matters may lead to quarrels.', '一起把开支写清楚，定好规则就少吵。', 'Write down shared expenses together and agree on simple rules.']
   ],
   wealth: [
-   ['稳扎稳打守财门，不贪不赌福满盆', '不贪心，不赌博，财运稳。', 'No greed, no gambling, steady money luck.'],
-   ['一分钱当两分用，精打细算好过年', '精打细算，过个丰足年。', 'Budget carefully for a well-provided New Year.'],
-   ['先存后花是正道，月光族要变储蓄', '每月先存一点，再花剩下的。', 'Save first each month, then spend the rest.'],
-   ['稳当生意细水长，不求暴利求长久', '做长久的生意，不求暴利。', 'Aim for lasting business, not quick fortunes.'],
-   ['借钱容易还钱难，签字之前看清楚', '借钱、担保、签约要小心。', 'Be careful with loans, guarantees and contracts.'],
-   ['一砖一瓦建屋舍，一年一年添家当', '家产慢慢累积。', 'Your assets grow little by little.'],
-   ['田里庄稼要看天，收成好坏莫强求', '收入有起伏，平常心对待。', 'Income may fluctuate. Stay even-minded.'],
-   ['守住本钱再求利，本钱在时不怕穷', '先保住本钱，再求赚钱。', 'Protect your capital before chasing profit.'],
-   ['步步为营不冒进，年底盘点有惊喜', '稳稳做，年底会发现存了不少。', 'Go steady and you’ll be pleasantly surprised at year end.'],
-   ['手艺在身财不断，一门技术吃饭香', '靠手艺吃饭，收入稳定。', 'A good craft means a steady income.']
+   ['破财如水向东流，钱包漏底不知愁', '最近容易破财，乱花钱或意外开销。', 'Money slips away through overspending or surprise costs.', '这个月只买需要的，大件东西等下个月再买。', 'Buy only what you need this month; big purchases can wait.'],
+   ['天上掉来的馅饼，多半是陷阱一个', '要小心诈骗、高回报的投资。', 'Beware of scams and too-good-to-be-true returns.', '陌生来电、链接一律不点，转账前打电话问家人。', 'Ignore unknown calls and links; check with family before any transfer.'],
+   ['借出容易讨回难，情面之下吃大亏', '借钱给人可能要不回来。', 'Money you lend may not come back.', '借钱只借你不在乎拿不回来的数目。', 'Only lend amounts you can live without.'],
+   ['赌桌之上无赢家，一把输掉半年粮', '运气不在偏财，赌博、买彩票容易输。', 'Luck isn’t with gambling now; you’re likely to lose.', '把想赌的钱存起来，年底会感谢自己。', 'Save the money you’d gamble; you’ll thank yourself at year end.'],
+   ['生意清淡门前冷，货多人少压仓库', '生意淡，库存积压。', 'Business is slow and stock piles up.', '做个小促销清库存，先收回现金。', 'Run a small sale to clear stock and get cash back.'],
+   ['跟风买入山顶上，一夜之间半价扬', '跟风投资容易买在最高点。', 'Following the crowd means buying at the top.', '不懂的不买，涨得太快的先别追。', 'Don’t buy what you don’t understand or chase what’s risen too fast.'],
+   ['钱包丢失人心慌，出门小心看行囊', '容易丢东西、被扒。', 'You may lose things or get pickpocketed.', '出门检查钱包手机，人多的地方背包背前面。', 'Check wallet and phone before leaving; wear your bag in front in crowds.'],
+   ['合伙之事起纷争，账目不清伤感情', '和朋友合伙容易因为钱闹翻。', 'Partnerships with friends may sour over money.', '每笔账都记清楚，合作之前写好分工。', 'Record every transaction and agree on roles in writing first.'],
+   ['寅吃卯粮日子紧，信用卡债利滚利', '开支大于收入，小心卡债。', 'Spending exceeds income; watch out for credit card debt.', '先还利息最高的债，暂停分期购物。', 'Pay off the highest-interest debt first and stop instalment buying.'],
+   ['东西坏了接连来，修了这边那边坏', '家电、车子可能接连出问题，要花钱修。', 'Appliances or the car may break one after another.', '先存一笔维修基金，小毛病早修免得变大。', 'Set aside a repair fund and fix small problems before they grow.']
   ],
   health: [
-   ['稳扎稳打练身体，每周三次不放弃', '每周运动三次，坚持下去。', 'Exercise three times a week and stick with it.'],
-   ['走路慢些不跌跤，上下楼梯要留神', '走路、上下楼注意安全。', 'Mind your step on stairs and slopes.'],
-   ['三餐清淡睡得早，身体自然会变好', '规律作息，身体自然好。', 'A regular routine naturally improves health.'],
-   ['开车骑车慢一点，平平安安回家来', '出行注意交通安全。', 'Drive and ride carefully; come home safe.'],
-   ['老毛病要慢慢养，按时吃药莫忘记', '慢性病要按时吃药，耐心调养。', 'Take medicine on time and be patient with chronic issues.'],
-   ['伸伸懒腰扭扭颈，久坐之后要动动', '久坐要起身活动。', 'Get up and move after sitting long.'],
-   ['心平气和不着急，血压稳稳过新年', '少生气、少着急。', 'Less anger, less hurry.'],
-   ['一步一步爬小山，体力慢慢会增添', '从小运动开始，体力慢慢增强。', 'Start small; your stamina builds up.'],
-   ['冷暖饮食都适中，凡事不过度最好', '凡事适量，不过度。', 'Everything in moderation.'],
-   ['平平安安一整年，健康就是最大福', '健康平安就是最大的福气。', 'Health and safety are the greatest blessings.']
+   ['熬夜伤神眼发黑，三更未睡五更醒', '睡眠不足，精神变差。', 'Too little sleep is dragging you down.', '今晚 11 点前放下手机睡觉，连续一个星期。', 'Put your phone away and sleep before 11 pm for a week.'],
+   ['寒风入骨着凉时，喷嚏连连鼻不通', '容易感冒着凉。', 'You may catch a cold easily.', '多喝温水，出门带件外套，冷气不要开太低。', 'Drink warm water, bring a jacket, and don’t set the aircon too cold.'],
+   ['口腹之欲难控制，胃痛肚胀夜难眠', '吃太多、太油、太辣，肠胃会抗议。', 'Overeating rich or spicy food upsets your stomach.', '新年饭局吃七分饱，多吃蔬菜少喝甜。', 'Eat only till 70% full at feasts; more veg, fewer sweet drinks.'],
+   ['腰酸背痛久坐多，脖子僵硬头也昏', '久坐不动，腰背脖子容易痛。', 'Long hours of sitting bring back and neck pain.', '每坐一小时起来走五分钟，伸伸懒腰。', 'Stand up and move for five minutes every hour.'],
+   ['路滑脚下不留神，小磕小碰惹伤痕', '容易跌倒、碰伤。', 'You may slip or bump into things.', '走路别看手机，雨天楼梯慢慢走。', 'Don’t walk while looking at your phone; take stairs slowly in the rain.'],
+   ['心中烦闷无人诉，压力如山压胸口', '压力大，心情低落。', 'Stress is heavy and your mood is low.', '找一个信得过的人聊聊，或写下烦恼再撕掉。', 'Talk to someone you trust, or write your worries down and tear them up.'],
+   ['开车心急路难行，赶时间时易出事', '出行要特别注意交通安全。', 'Take extra care on the road.', '提早十分钟出门，开车不看手机。', 'Leave ten minutes early and never text while driving.'],
+   ['小病拖成大麻烦，讳疾忌医最不该', '身体不舒服别硬撑。', 'Don’t tough it out when you feel unwell.', '有不舒服就去看医生，顺便做个体检。', 'See a doctor when something feels off, and get a check-up.'],
+   ['火气上来牙也痛，喉咙干燥口生疮', '容易上火、喉咙痛、长口疮。', 'You may get sore throats, ulcers or feel “heaty”.', '少吃炸的辣的，多喝水和清热的汤。', 'Cut fried and spicy food; drink more water and cooling soups.'],
+   ['一人病倒全家忙，照顾家人也要防', '家人身体需要多留意。', 'A family member’s health needs attention.', '提醒长辈按时吃药，多打电话关心。', 'Remind elders to take their medicine and call them more often.']
   ]
 }
+
 ];
-const TIERS = [['上上签', 'Supreme Luck'], ['上签', 'Great Luck'], ['中签', 'Good Luck']];
+const TIERS = [['上上签', 'Supreme Luck'], ['上签', 'Great Luck'], ['中签', 'Good Luck'], ['下签', 'Bad Luck']];
 const CATS = { career: ['事业', 'Career', '💼'], love: ['感情', 'Love', '💗'], wealth: ['财运', 'Wealth', '💰'], health: ['健康', 'Health', '🍀'] };
 // 今日宜 — one random tip added to every reading
 const YI = [
